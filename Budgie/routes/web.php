@@ -15,4 +15,4 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 
-Route::get('/compte/{id}', [\App\Http\Controllers\AccountController::class, 'show'])->name('account.show');
+Route::get('/compte/{id}', [\App\Http\Controllers\AccountController::class, 'showAccountHistory'])->name('account.show');

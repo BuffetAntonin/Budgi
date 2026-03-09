@@ -12,7 +12,7 @@
     <nav class="navbar">
         <div class="nav-logo">Budgie</div>
         <div class="nav-links">
-            <a href="#" class="nav-item">Mes Comptes</a>
+            <a href="/" class="nav-item">Mes Comptes</a>
             <a href="#" class="nav-item">Profil</a>
             <a href="#" class="nav-item logout">Déconnexion</a>
         </div>

@@ -99,10 +99,24 @@
                     Partagé avec
                     <a href="#" style="font-size: 20px; color: #007AFF; text-decoration: none;">+</a>
                 </div>
-                <div class="user-share">
-                    <div class="avatar-circle">JD</div>
-                    <span style="font-size:14px; font-weight:600;">Jean Dupont</span>
-                </div>
+                
+                <?php if(count($sharedUsers) > 0): ?>
+                    <?php foreach($sharedUsers as $user): ?>
+                        <?php 
+                            // On extrait la première lettre du prénom et du nom pour faire les initiales
+                            $initials = strtoupper(substr($user->first_name, 0, 1) . substr($user->last_name, 0, 1));
+                        ?>
+                        <div class="user-share">
+                            <div class="avatar-circle"><?php echo $initials; ?></div>
+                            <span style="font-size:14px; font-weight:600;">
+                                <?php echo $user->first_name . ' ' . $user->last_name; ?>
+                            </span>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p style="font-size: 13px; opacity: 0.6;">Ce compte n'est partagé avec personne.</p>
+                <?php endif; ?>
+                
             </div>
 
             <div class="sidebar-actions">
