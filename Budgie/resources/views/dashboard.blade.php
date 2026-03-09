@@ -11,43 +11,39 @@
     </div>
 
     <div class="accounts-grid">
+
+    <?php if (count($accounts) > 0): ?>
         
-        <div class="account-card">
-            <div class="card-header">
-                <span class="account-name">Société Générale</span>
-                <span class="account-type">Courant</span>
+        <?php foreach($accounts as $account): ?>
+            <div class="account-card" onclick="window.location.href='#'">
+                <div class="card-header">
+                    <span class="account-name"><?php echo $account->short_name; ?></span>
+                    <span class="account-type">Compte</span>
+                </div>
+                
+                <p class="account-desc"><?php echo $account->description; ?></p>
+                
+                <div class="account-balance">
+                    <span class="balance-label">Solde actuel</span>
+                    
+                    <?php $color = ($account->balance < 0) ? '#E63946' : '#374151'; ?>
+                    
+                    <span class="balance-amount" style="color: <?php echo $color; ?>;">
+                        <?php echo number_format($account->balance, 2, ',', ' '); ?> €
+                    </span>
+                </div>
             </div>
-            <p class="account-desc">Compte courant individuel pour les dépenses quotidiennes.</p>
-            <div class="account-balance">
-                <span class="balance-label">Solde actuel</span>
-                <span class="balance-amount">1 250,00 €</span>
-            </div>
+        <?php endforeach; ?>
+
+    <?php else: ?>
+        
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+            <p>Vous n'avez pas encore de compte bancaire.</p>
         </div>
 
-        <div class="account-card">
-            <div class="card-header">
-                <span class="account-name">Livret A</span>
-                <span class="account-type">Épargne</span>
-            </div>
-            <p class="account-desc">Épargne de précaution (Taux 3%).</p>
-            <div class="account-balance">
-                <span class="balance-label">Solde actuel</span>
-                <span class="balance-amount">10 000,00 €</span>
-            </div>
-        </div>
+    <?php endif; ?>
 
-        <div class="account-card">
-            <div class="card-header">
-                <span class="account-name">Crédit Moto</span>
-                <span class="account-type">Prêt</span>
-            </div>
-            <p class="account-desc">Remboursement Triumph Tiger 660 Sport.</p>
-            <div class="account-balance">
-                <span class="balance-label">Restant dû</span>
-                <span class="balance-amount" style="color: #E63946;">- 5 400,00 €</span>
-            </div>
-        </div>
-
-    </div>
+</div>
+</div>
 </div>
 @endsection
