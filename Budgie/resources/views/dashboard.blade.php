@@ -15,7 +15,7 @@
     <?php if (count($accounts) > 0): ?>
         
         <?php foreach($accounts as $account): ?>
-            <div class="account-card" onclick="window.location.href='#'">
+            <div class="account-card" onclick="window.location.href='<?php echo route('account.show', $account->id); ?>'">
                 <div class="card-header">
                     <span class="account-name"><?php echo $account->short_name; ?></span>
                     <span class="account-type">Compte</span>

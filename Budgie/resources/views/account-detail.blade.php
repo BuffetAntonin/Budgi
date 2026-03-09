@@ -6,12 +6,15 @@
 
     <div class="header-section">
         <div class="account-title">
-            <div class="account-meta">Compte Épargne</div>
-            <h1>Livret A</h1>
+            <div class="account-meta"><?php echo $account->description; ?></div>
+            <h1><?php echo $account->short_name; ?></h1>
         </div>
         <div class="account-balance">
             <span class="balance-label">Solde Net Actuel</span>
-            <span class="balance-amount">10 000,00 €</span>
+            <?php $color = ($account->balance < 0) ? '#E63946' : '#374151'; ?>
+            <span class="balance-amount" style="color: <?php echo $color; ?>;">
+                <?php echo number_format($account->balance, 2, ',', ' '); ?> €
+            </span>
         </div>
     </div>
 
@@ -33,47 +36,42 @@
 
                 <div class="transactions-list">
                     
-                    <div class="transaction-item">
-                        <div class="t-info">
-                            <div class="t-date">
-                                <span class="day">31</span>
-                                <span class="month">Dec</span>
-                            </div>
-                            <div class="t-desc">
-                                <h3>Intérêts Annuels</h3>
-                                <span class="t-cat">Revenu Automatique</span>
-                            </div>
-                        </div>
-                        <span class="t-amount amount-pos">+ 300,00 €</span>
-                    </div>
+                    <?php if(count($transactions) > 0): ?>
+                        <?php foreach($transactions as $t): ?>
+                            <?php 
+                                // On détermine si c'est un revenu ou une dépense en regardant la classe du modèle
+                                $isIncome = (class_basename($t) === 'Income');
+                                
+                                // On adapte les couleurs et les signes
+                                $amountClass = $isIncome ? 'amount-pos' : 'amount-neg';
+                                $sign = $isIncome ? '+' : '-';
+                                
+                                // On formate la date pour extraire le jour et le mois
+                                $timestamp = strtotime($t->start_date);
+                                $day = date('d', $timestamp);
+                                $month = date('M', $timestamp); // Donne Jan, Feb, Mar...
+                            ?>
 
-                    <div class="transaction-item">
-                        <div class="t-info">
-                            <div class="t-date">
-                                <span class="day">15</span>
-                                <span class="month">Nov</span>
+                            <div class="transaction-item">
+                                <div class="t-info">
+                                    <div class="t-date">
+                                        <span class="day"><?php echo $day; ?></span>
+                                        <span class="month"><?php echo $month; ?></span>
+                                    </div>
+                                    <div class="t-desc">
+                                        <h3><?php echo $t->short_name; ?></h3>
+                                        <span class="t-cat"><?php echo $isIncome ? 'Revenu' : 'Dépense'; ?></span>
+                                    </div>
+                                </div>
+                                <span class="t-amount <?php echo $amountClass; ?>">
+                                    <?php echo $sign; ?> <?php echo number_format($t->amount, 2, ',', ' '); ?> €
+                                </span>
                             </div>
-                            <div class="t-desc">
-                                <h3>Virement vers Compte Courant</h3>
-                                <span class="t-cat">Virement interne</span>
-                            </div>
-                        </div>
-                        <span class="t-amount amount-neg">- 500,00 €</span>
-                    </div>
 
-                     <div class="transaction-item">
-                        <div class="t-info">
-                            <div class="t-date">
-                                <span class="day">01</span>
-                                <span class="month">Oct</span>
-                            </div>
-                            <div class="t-desc">
-                                <h3>Apport Personnel</h3>
-                                <span class="t-cat">Virement entrant</span>
-                            </div>
-                        </div>
-                        <span class="t-amount amount-pos">+ 1 200,00 €</span>
-                    </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p style="padding: 15px; opacity: 0.6;">Aucun mouvement sur ce compte pour le moment.</p>
+                    <?php endif; ?>
 
                 </div>
             </div>
@@ -84,15 +82,15 @@
                 <div class="card-title">Informations</div>
                 <div class="detail-row">
                     <span class="label">Date création</span>
-                    <span class="value">01/01/2010</span>
+                    <span class="value"><?php echo date('d/m/Y', strtotime($account->creation_date)); ?></span>
                 </div>
                 <div class="detail-row">
                     <span class="label">Taux rémunération</span>
-                    <span class="value" style="color:#007AFF;">3.00 %</span>
+                    <span class="value" style="color:#007AFF;"><?php echo number_format($account->interest_rate, 2, ',', ' '); ?> %</span>
                 </div>
                 <div class="detail-row">
                     <span class="label">Imposition</span>
-                    <span class="value">0 %</span>
+                    <span class="value"><?php echo number_format($account->tax_rate, 2, ',', ' '); ?> %</span>
                 </div>
             </div>
 
@@ -104,10 +102,6 @@
                 <div class="user-share">
                     <div class="avatar-circle">JD</div>
                     <span style="font-size:14px; font-weight:600;">Jean Dupont</span>
-                </div>
-                <div class="user-share">
-                    <div class="avatar-circle" style="background-color: #E63946;">AL</div>
-                    <span style="font-size:14px; font-weight:600;">Alice L.</span>
                 </div>
             </div>
 
