@@ -13,6 +13,7 @@
         <div class="nav-logo">Budgie</div>
         <div class="nav-links">
             <a href="/" class="nav-item">Mes Comptes</a>
+            <a href="<?php echo route('simulation'); ?>" class="nav-item">Simulation</a>
             <a href="#" class="nav-item">Profil</a>
             <a href="#" class="nav-item logout">Déconnexion</a>
         </div>
@@ -20,6 +21,6 @@
 
     @yield('content')
 
-    <script src="{{ asset('js/script.js') }}"></script>
+
 </body>
 </html>

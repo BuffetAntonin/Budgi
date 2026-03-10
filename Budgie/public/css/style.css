@@ -254,3 +254,52 @@ h1 {
     .header-section { flex-direction: column; text-align: center; }
     .account-balance { text-align: center; margin-top: 10px; }
 }
+
+/* =========================================
+   PAGE SIMULATION
+   ========================================= */
+
+.page-title { font-size: 28px; font-weight: 800; margin-bottom: 20px; color: #374151; }
+
+/* --- ZONE DE CONTRÔLE (Date) --- */
+.control-bar { background-color: #FFFFFF; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; flex-wrap: wrap; gap: 20px; }
+.control-group { display: flex; align-items: center; gap: 15px; flex-grow: 1; }
+.control-label { font-weight: 700; font-size: 14px; text-transform: uppercase; color: #374151; }
+
+input[type="month"] { padding: 12px 15px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 16px; background-color: #F4F6F8; color: #374151; font-weight: 600; outline: none; cursor: pointer; }
+input[type="month"]:focus { border-color: #007AFF; background-color: #FFFFFF; }
+
+.btn-simulate { background-color: #007AFF; color: white; border: none; padding: 12px 25px; border-radius: 6px; font-weight: 700; font-size: 15px; cursor: pointer; transition: opacity 0.2s; }
+.btn-simulate:hover { opacity: 0.9; }
+
+/* --- RÉSULTAT GLOBAL --- */
+.summary-box { background-color: #374151; color: white; padding: 30px; border-radius: 12px; text-align: center; margin-bottom: 40px; box-shadow: 0 10px 25px rgba(55, 65, 81, 0.2); }
+.summary-label { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; margin-bottom: 10px; }
+.summary-amount { font-size: 42px; font-weight: 800; }
+.summary-delta { font-size: 14px; color: #007AFF; background-color: white; padding: 4px 10px; border-radius: 20px; font-weight: 700; margin-top: 10px; display: inline-block; }
+
+/* --- LISTE DES PROJECTIONS --- */
+.projection-list { display: flex; flex-direction: column; gap: 20px; }
+.proj-card { background-color: #FFFFFF; border-radius: 10px; padding: 20px 30px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border-left: 4px solid transparent; }
+.proj-card.positive { border-left-color: #007AFF; }
+.proj-card.negative { border-left-color: #E63946; }
+
+.acc-info { width: 30%; }
+.acc-name { font-weight: 700; font-size: 16px; color: #374151; display: block; }
+.acc-type { font-size: 12px; color: #9ca3af; text-transform: uppercase; }
+
+.comparison { display: flex; align-items: center; gap: 30px; width: 60%; justify-content: flex-end; }
+.value-block { text-align: right; }
+.val-label { font-size: 11px; text-transform: uppercase; color: #9ca3af; display: block; margin-bottom: 4px; }
+.val-amount { font-size: 18px; font-weight: 600; color: #374151; }
+
+.arrow { color: #d1d5db; font-size: 20px; }
+.future-val { color: #007AFF; font-weight: 800; font-size: 20px; }
+.is-debt .future-val { color: #E63946; }
+
+@media (max-width: 768px) {
+    .control-bar { flex-direction: column; align-items: stretch; }
+    .proj-card { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .acc-info { width: 100%; border-bottom: 1px solid #F4F6F8; padding-bottom: 10px; }
+    .comparison { width: 100%; justify-content: space-between; }
+}
