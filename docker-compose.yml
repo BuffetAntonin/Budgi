@@ -1,45 +1,54 @@
-version: '3.8'
-
 services:
   web:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: budgie_app
-    ports:
-      - "8080:80"
+    restart: unless-stopped
+    environment:
+      - VIRTUAL_HOST=budgi.buffet.lol
+      - LETSENCRYPT_HOST=budgi.buffet.lol
     volumes:
       - ./Budgie:/var/www/html
+    networks:
+      - internal
+      - webproxy
     depends_on:
       - db
 
   db:
     image: mysql:8.0
     container_name: budgie_db
-    restart: always
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: budgie
-      MYSQL_USER: budgieuser
-      MYSQL_PASSWORD: budgiepass
-    ports:
-      - "3306:3306"
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=budgie
+      - MYSQL_USER=budgieuser
+      - MYSQL_PASSWORD=budgiepass
     volumes:
       - db_data:/var/lib/mysql
+    networks:
+      - internal
 
   phpmyadmin:
     image: phpmyadmin/phpmyadmin
     container_name: budgie_pma
-    restart: always
+    restart: unless-stopped
     environment:
-      PMA_HOST: db
-      PMA_PORT: 3306
-      PMA_USER: budgieuser
-      PMA_PASSWORD: budgiepass
-    ports:
-      - "8081:80"
+      - PMA_HOST=db
+      - PMA_PORT=3306
+      - VIRTUAL_HOST=pma.buffet.lol
+      - LETSENCRYPT_HOST=pma.buffet.lol
+    networks:
+      - internal
+      - webproxy
     depends_on:
       - db
 
 volumes:
   db_data:
+
+networks:
+  internal:
+  webproxy:
+    external: true

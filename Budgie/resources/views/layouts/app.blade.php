@@ -6,6 +6,8 @@
     <title>@yield('title', 'Budgie')</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 
     <style>
         :root {
@@ -25,10 +27,16 @@
             height: 56px;
             display: flex;
             align-items: center;
+            justify-content: space-between; /* Permet de séparer le menu de gauche et les boutons de droite */
             padding: 0 1.5rem;
             position: sticky;
             top: 0;
             z-index: 100;
+        }
+
+        .nav-group {
+            display: flex;
+            align-items: center;
         }
 
         .budgie-navbar-brand {
@@ -46,9 +54,10 @@
             list-style: none;
             margin: 0;
             padding: 0;
+            align-items: center;
         }
 
-        .budgie-nav-links a {
+        .budgie-nav-links a, .budgie-nav-links button {
             font-size: 14px;
             font-weight: 500;
             color: #6B7280;
@@ -56,6 +65,8 @@
             padding: 0.4rem 0.875rem;
             border-radius: 6px;
             transition: background 0.15s, color 0.15s;
+            background: none;
+            border: none;
         }
 
         .budgie-nav-links a:hover,
@@ -64,18 +75,42 @@
             color: var(--budgie-blue);
         }
 
+        .budgie-nav-links button.text-danger:hover {
+            background: #FEF2F2;
+            color: var(--budgie-red);
+        }
+
         @yield('styles')
     </style>
 </head>
 <body>
 
     <nav class="budgie-navbar">
-        <a href="{{ url('/') }}" class="budgie-navbar-brand">Budgie</a>
-        <ul class="budgie-nav-links">
-            <li><a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}">Accueil</a></li>
-            <li><a href="{{ route('depenses.index') }}" class="{{ request()->routeIs('depenses.*') ? 'active' : '' }}">Dépenses</a></li>
-            <li><a href="{{ route('revenus.index') }}" class="{{ request()->routeIs('revenus.*') ? 'active' : '' }}">Revenus</a></li>
-        </ul>
+        <div class="nav-group">
+            <a href="{{ url('/') }}" class="budgie-navbar-brand">Budgie</a>
+            <ul class="budgie-nav-links">
+                <li><a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a></li>
+                <li><a href="{{ route('depenses.index') }}" class="{{ request()->routeIs('depenses.*') ? 'active' : '' }}">Dépenses</a></li>
+                <li><a href="{{ route('revenus.index') }}" class="{{ request()->routeIs('revenus.*') ? 'active' : '' }}">Revenus</a></li>
+                <li><a href="{{ route('simulation') }}" class="{{ request()->routeIs('simulation') ? 'active' : '' }}">Simulation</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-group">
+            <ul class="budgie-nav-links">
+                @auth
+                    <li><a href="{{ route('profil') }}">Profil</a></li>
+                    <li>
+                        <form action="{{ route('logout') }}" method="POST" class="m-0 p-0">
+                            @csrf
+                            <button type="submit" class="text-danger" style="color: var(--budgie-red);">Déconnexion</button>
+                        </form>
+                    </li>
+                @else
+                    <li><a href="{{ route('login') }}">Connexion</a></li>
+                @endauth
+            </ul>
+        </div>
     </nav>
 
     <main>
