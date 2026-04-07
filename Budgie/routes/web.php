@@ -13,6 +13,11 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    return view('accueil');
-});
+const CONTROLLEUR = "App\\Http\\Controllers\\";
+
+Route::get('/', [CONTROLLEUR . DashboardController::class, 'dashboard']);
+Route::get('/compte/{id}', [CONTROLLEUR . AccountController::class, 'showAccountHistory'])->name('account.show');
+
+Route::get('/simulation', function () {
+    return view('simulation');
+})->name('simulation');
