@@ -11,8 +11,10 @@ RUN apt-get update && \
 
 # Active mod_rewrite pour Laravel
 RUN a2enmod rewrite
+
 # Autorise la lecture des fichiers .htaccess pour le routage Laravel
 RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
+
 # Configure Apache pour que Laravel serve le dossier public/
 RUN sed -i 's|DocumentRoot /var/www/html|DocumentRoot /var/www/html/public|g' /etc/apache2/sites-available/000-default.conf
 
