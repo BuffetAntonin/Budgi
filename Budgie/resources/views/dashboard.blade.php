@@ -6,8 +6,8 @@
 <div class="container">
     
     <div class="page-header">
-        <h1>Mes Comptes</h1>
-        <a href="#" class="btn-add">+ Nouveau Compte</a>
+        <h1 class="page-title">Mes Comptes</h1>
+        <a href="{{ route('comptes.create') }}" class="btn-new">+ Nouveau compte</a>
     </div>
 
     <div class="accounts-grid">

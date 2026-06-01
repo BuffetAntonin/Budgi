@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth; // <-- Ne pas oublier d'ajouter cette ligne pour Auth::check()
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\DashboardController;
@@ -12,30 +13,35 @@ use App\Http\Controllers\AccountController;
 |--------------------------------------------------------------------------
 */
 
-// Page d'accueil (Publique)
+
 Route::get('/', function () {
-    return view('accueil');
+    if (Auth::check()) {
+        return redirect()->route('dashboard');
+    }    
+    return redirect()->route('login');
 });
 
-// Inscription
-Route::get('/inscription', [AuthController::class, 'showInscription'])->name('inscription');
-Route::post('/inscription', [AuthController::class, 'storeInscription'])->name('inscription.store');
+Route::middleware('guest')->group(function () {
+    
+    // Inscription
+    Route::get('/inscription', [AuthController::class, 'showInscription'])->name('inscription');
+    Route::post('/inscription', [AuthController::class, 'storeInscription'])->name('inscription.store');
 
-// Connexion
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'storeLogin'])->name('login.store');
+    // Connexion
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'storeLogin'])->name('login.store');
 
-// Déconnexion
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
 
-// Espace protégé (Nécessite d'être connecté)
+// Déconnexion (Accessible uniquement si on est connecté, logique !)
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+//Espace protégé (Nécessite d'être CONNECTÉ)
 Route::middleware('auth')->group(function () {
     
-    // Dashboard
+    // Dashboard(compte)
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 
-    // Gestion des comptes (Oceane)
-    Route::get('/comptes', [CompteController::class, 'index'])->name('comptes.index');
     Route::get('/comptes/nouveau', [CompteController::class, 'create'])->name('comptes.create');
     Route::post('/comptes', [CompteController::class, 'store'])->name('comptes.store');
     Route::get('/profil', function () { return view('profil'); })->name('profil');

@@ -44,6 +44,6 @@ class CompteController extends Controller
             'tax_rate'      => $request->tax_rate ?? 0,
         ]);
 
-        return redirect()->route('comptes.index')->with('success', 'Compte créé avec succès.');
+        return redirect()->route('dashboard')->with('success', 'Compte créé avec succès.');
     }
 }

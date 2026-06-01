@@ -18,6 +18,8 @@ RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/Allo
 # Configure Apache pour que Laravel serve le dossier public/
 RUN sed -i 's|DocumentRoot /var/www/html|DocumentRoot /var/www/html/public|g' /etc/apache2/sites-available/000-default.conf
 
+RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
+
 # Définir le répertoire de travail
 WORKDIR /var/www/html
 
