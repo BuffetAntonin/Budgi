@@ -7,7 +7,7 @@ use App\Http\Controllers\CompteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\SubscriptionController;
-
+use App\Http\Controllers\SimulationController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -54,8 +54,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/compte/{id}', [AccountController::class, 'showAccountHistory'])->name('account.show');
 
     // Simulation (Main)
-    Route::get('/simulation', function () {
-        return view('simulation');
-    })->name('simulation');
+    Route::get('/simulation', [SimulationController::class, 'index'])->name('simulation');
     
 });

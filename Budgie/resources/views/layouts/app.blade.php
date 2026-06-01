@@ -49,10 +49,6 @@
                     </a>
                 @endif
             @endauth
-            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-                @csrf
-                <button type="submit" class="nav-item logout" style="background:none; border:none; cursor:pointer;">Déconnexion</button>
-            </form>
         </div>
     </nav>
 
