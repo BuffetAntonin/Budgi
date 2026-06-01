@@ -1,23 +1,61 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CompteController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\SubscriptionController;
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
 */
 
-const CONTROLLEUR = "App\\Http\\Controllers\\";
 
-Route::get('/', [CONTROLLEUR . DashboardController::class, 'dashboard']);
-Route::get('/compte/{id}', [CONTROLLEUR . AccountController::class, 'showAccountHistory'])->name('account.show');
+Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->route('dashboard');
+    }    
+    return redirect()->route('login');
+});
 
-Route::get('/simulation', function () {
-    return view('simulation');
-})->name('simulation');
+Route::middleware('guest')->group(function () {
+    
+    // Inscription
+    Route::get('/inscription', [AuthController::class, 'showInscription'])->name('inscription');
+    Route::post('/inscription', [AuthController::class, 'storeInscription'])->name('inscription.store');
+
+    // Connexion
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'storeLogin'])->name('login.store');
+
+});
+
+// Déconnexion (Accessible uniquement si on est connecté, logique !)
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+//Espace protégé (Nécessite d'être CONNECTÉ)
+Route::middleware('auth')->group(function () {
+    
+    Route::get('/subscription/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
+    Route::get('/subscription/success', [SubscriptionController::class, 'success'])->name('subscription.success');
+
+    // Dashboard(compte)
+    Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+
+    Route::get('/comptes/nouveau', [CompteController::class, 'create'])->name('comptes.create');
+    Route::post('/comptes', [CompteController::class, 'store'])->name('comptes.store');
+    Route::get('/profil', function () { return view('profil'); })->name('profil');
+
+    // Historique et détails d'un compte (Main)
+    Route::get('/compte/{id}', [AccountController::class, 'showAccountHistory'])->name('account.show');
+
+    // Simulation (Main)
+    Route::get('/simulation', function () {
+        return view('simulation');
+    })->name('simulation');
+    
+});
