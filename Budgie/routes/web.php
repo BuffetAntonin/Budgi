@@ -42,6 +42,7 @@ Route::middleware('auth')->group(function () {
     
     Route::get('/subscription/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
     Route::get('/subscription/success', [SubscriptionController::class, 'success'])->name('subscription.success');
+
     // Dashboard(compte)
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 

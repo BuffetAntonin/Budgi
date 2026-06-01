@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Budgie')</title>
     
+    {{-- On garde le CSS si tu en as un, sinon le Dashboard sera un peu brut --}}
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     
     <style>
+
         body { font-family: sans-serif; background: #f4f4f4; margin: 0; }
         .navbar { background: #fff; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; }
         .nav-logo { font-weight: bold; color: #1565C0; font-size: 1.2rem; }
@@ -23,6 +25,7 @@
         <div class="nav-logo">Budgie</div>
         
         <div class="nav-links">
+            {{-- On utilise / ou route('dashboard') ici --}}
             <a href="{{ route('dashboard') }}" class="nav-item">Mes Comptes</a>
             <a href="{{ route('simulation') }}" class="nav-item">Simulation</a>
             <a href="{{ route('profil') }}" class="nav-item">Profil</a>
@@ -47,6 +50,10 @@
                     </a>
                 @endif
             @endauth
+            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                @csrf
+                <button type="submit" class="nav-item logout" style="background:none; border:none; cursor:pointer;">Déconnexion</button>
+            </form>
         </div>
     </nav>
 
