@@ -11,17 +11,21 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
-
+    public const UPDATED_AT = null;
     /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
      */
+    public function getAuthPassword()
+    {
+        return $this->password_hash;
+    }
     protected $fillable = [
         'first_name',
         'last_name',
         'email',
-        'password',
+        'password_hash',
         'subscription_plan',
         'role',
     ];
@@ -32,7 +36,7 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $hidden = [
-        'password',
+        'password_hash',
         'remember_token',
     ];
 

@@ -38,12 +38,12 @@ class AuthController extends Controller
             'first_name'    => $request->first_name,
             'last_name'     => $request->last_name,
             'email'         => $request->email,
-            'password'      => Hash::make($request->password),
+            'password_hash'      => Hash::make($request->password),
         ]);
 
         Auth::login($user);
 
-        return redirect()->route('comptes.index');
+        return redirect()->route('dashboard');
     }
 
     // Connexion
@@ -68,7 +68,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->intended(route('comptes.index'));
+            return redirect()->intended(route('dashboard'));
         }
 
         return back()
