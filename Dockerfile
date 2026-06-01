@@ -14,7 +14,6 @@ RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local
 
 # Active mod_rewrite pour Laravel
 RUN a2enmod rewrite
-
 # Autorise la lecture des fichiers .htaccess pour le routage Laravel
 RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
 

@@ -23,7 +23,6 @@
 
     <nav class="navbar">
         <div class="nav-logo">Budgie</div>
-        
         <div class="nav-links">
             {{-- On utilise / ou route('dashboard') ici --}}
             <a href="{{ route('dashboard') }}" class="nav-item">Mes Comptes</a>
@@ -50,16 +49,11 @@
                     </a>
                 @endif
             @endauth
-            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-                @csrf
-                <button type="submit" class="nav-item logout" style="background:none; border:none; cursor:pointer;">Déconnexion</button>
-            </form>
         </div>
     </nav>
 
     <div class="container" style="padding: 2rem;">
         @yield('content')
     </div>
-
 </body>
 </html>

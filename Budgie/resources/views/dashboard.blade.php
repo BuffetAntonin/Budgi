@@ -6,6 +6,7 @@
 <div class="container">
     
     <div class="page-header">
+
         <h1 class="page-title">Mes Comptes</h1>
         <a href="{{ route('comptes.create') }}" class="btn-new">+ Nouveau compte</a>
     </div>
