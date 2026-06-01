@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class SubscriptionController extends Controller
+{
+    public function checkout(Request $request)
+    {
+        $user = $request->user();
+        $priceId = 'price_1TdQy1Ao46vKbovwzHzwhGYi'; 
+
+        // Crée la session de paiement et redirige vers Stripe Checkout
+        return $user->newSubscription('default', $priceId)
+            ->checkout([
+                // On redirige vers une nouvelle route spécifique en cas de succès
+                'success_url' => route('subscription.success'),
+                'cancel_url' => route('dashboard') . '?checkout=cancel',
+            ]);
+    }
+
+    // Nouvelle méthode exécutée au retour de Stripe
+    public function success(Request $request)
+    {
+        $user = $request->user();
+
+        // 1. On met à jour ta colonne personnalisée
+        $user->subscription_plan = 'PREMIUM';
+        
+        // 2. On sauvegarde dans la base de données
+        $user->save();
+
+        // 3. On redirige vers le dashboard
+        return redirect()->route('dashboard');
+    }
+}

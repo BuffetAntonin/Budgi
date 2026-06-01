@@ -3,11 +3,14 @@ FROM ubuntu:22.04
 # Empêche les invites interactives (comme tzdata)
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Met à jour et installe Apache + PHP + extensions nécessaires
+# Met à jour et installe Apache + PHP + extensions + CURL
 RUN apt-get update && \
     apt-get install -y apache2 php libapache2-mod-php \
-    php-mysql php-xml php-mbstring php-curl php-zip php-bcmath php-tokenizer php-json php-common unzip git tzdata && \
+    php-mysql php-xml php-mbstring php-curl php-zip php-bcmath php-tokenizer php-json php-common unzip git tzdata curl && \
     rm -rf /var/lib/apt/lists/*
+
+# Télécharger et installer Composer
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
 # Active mod_rewrite pour Laravel
 RUN a2enmod rewrite
