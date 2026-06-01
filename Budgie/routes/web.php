@@ -9,6 +9,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SimulationController;
 
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes

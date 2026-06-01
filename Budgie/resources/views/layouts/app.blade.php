@@ -69,7 +69,7 @@
             <a href="{{ route('simulation') }}" class="nav-item">Simulation</a>
             <a href="{{ route('profil') }}" class="nav-item">Profil</a>
 
-            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+            <form action="{{ route('logout') }}" method="POST" style="display:inline; margin-right:10px;">
                 @csrf
                 <button type="submit"
                         class="nav-item logout"
@@ -86,7 +86,9 @@
                     </div>
                 @else
                     <a href="{{ route('subscription.checkout') }}"
-                       style="background:#635bff;color:white;padding:6px 12px;font-size:14px;font-weight:bold;border-radius:4px;text-decoration:none;">
+                       style="background-color:#635bff;color:white;padding:6px 12px;font-size:14px;font-weight:bold;border-radius:4px;text-decoration:none;transition:background .2s;"
+                       onmouseover="this.style.backgroundColor='#4b43d3'"
+                       onmouseout="this.style.backgroundColor='#635bff'">
                         Devenir Premium
                     </a>
                 @endif
