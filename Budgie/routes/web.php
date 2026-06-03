@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SimulationController;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -52,8 +53,10 @@ Route::middleware('auth')->group(function () {
 
     // Historique et détails d'un compte (Main)
     Route::get('/compte/{id}', [AccountController::class, 'showAccountHistory'])->name('account.show');
-
+    
+    Route::post('/accounts/{id}/share', [AccountController::class, 'shareAccount'])->name('accounts.share');
     // Simulation (Main)
     Route::get('/simulation', [SimulationController::class, 'index'])->name('simulation');
-    
+    // Ajoute ceci avec tes autres routes
+    Route::delete('/accounts/{accountId}/share/{userId}', [AccountController::class, 'removeShare'])->name('accounts.share.remove');
 });
