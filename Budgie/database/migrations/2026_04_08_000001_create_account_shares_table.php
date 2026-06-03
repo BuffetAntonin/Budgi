@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('account_id')->constrained('accounts')->onDelete('cascade');
             $table->foreignId('viewer_user_id')->constrained('users')->onDelete('cascade');
-            $table->enum('permission_level', ['READ_ONLY'])->default('READ_ONLY');
+            $table->enum('permission_level', ['READ_ONLY','EDIT'])->default('READ_ONLY');
             
             // L'index unique de ton SQL
             $table->unique(['account_id', 'viewer_user_id']);

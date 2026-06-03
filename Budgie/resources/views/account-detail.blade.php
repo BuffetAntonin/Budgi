@@ -97,20 +97,48 @@
             <div class="card">
                 <div class="card-title">
                     Partagé avec
-                    <a href="#" style="font-size: 20px; color: #007AFF; text-decoration: none;">+</a>
+                    <?php if(auth()->id() == $account->user_id): ?>
+                        <a href="#" onclick="document.getElementById('shareForm').style.display='block'; return false;" style="font-size: 20px; color: #007AFF; text-decoration: none;">+</a>
+                    <?php endif; ?>
                 </div>
+
+                <form id="shareForm" action="{{ route('accounts.share', ['id' => $account->id]) }}" method="POST" style="display: none; margin-top: 10px; margin-bottom: 15px; padding: 10px; background: #f3f4f6; border-radius: 8px;">
+                    @csrf
+                    <input type="email" name="email" placeholder="Email de l'utilisateur" required style="width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 13px;">
+                    
+                    <select name="permission_level" required style="width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 13px;">
+                        <option value="READ_ONLY">Lecture seule</option>
+                        <option value="EDIT">Modification</option>
+                    </select>
+                    
+                    <button type="submit" style="width: 100%; padding: 8px; background-color: #007AFF; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600;">Partager</button>
+                    <button type="button" onclick="document.getElementById('shareForm').style.display='none';" style="width: 100%; padding: 8px; background-color: transparent; color: #6b7280; border: none; cursor: pointer; font-size: 12px; margin-top: 4px;">Annuler</button>
+                </form>
                 
                 <?php if(count($sharedUsers) > 0): ?>
                     <?php foreach($sharedUsers as $user): ?>
                         <?php 
-                            // On extrait la première lettre du prénom et du nom pour faire les initiales
                             $initials = strtoupper(substr($user->first_name, 0, 1) . substr($user->last_name, 0, 1));
                         ?>
-                        <div class="user-share">
-                            <div class="avatar-circle"><?php echo $initials; ?></div>
-                            <span style="font-size:14px; font-weight:600;">
-                                <?php echo $user->first_name . ' ' . $user->last_name; ?>
-                            </span>
+                        
+                        <div class="user-share" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="avatar-circle"><?php echo $initials; ?></div>
+                                <span style="font-size:14px; font-weight:600;">
+                                    <?php echo $user->first_name . ' ' . $user->last_name; ?>
+                                </span>
+                            </div>
+
+                            <?php if(auth()->id() == $account->user_id): ?>
+                                <form action="{{ route('accounts.share.remove', ['accountId' => $account->id, 'userId' => $user->id]) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir retirer l\'accès à <?php echo addslashes($user->first_name); ?> ?');" style="margin: 0;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" style="background: transparent; border: none; color: #E63946; font-weight: bold; cursor: pointer; font-size: 14px; padding: 5px;" title="Retirer l'accès">
+                                        ✕
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                            
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
