@@ -24,7 +24,11 @@
             <div class="card">
                 <div class="card-title">
                     Historique des mouvements
-                    <a href="#" style="font-size: 12px; color: #007AFF;">+ Ajouter Exception</a>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <a href="{{ route('revenus.create', ['account_id' => $account->id]) }}" style="font-size: 12px; color: #2E7D32;">+ Revenu</a>
+                        <a href="{{ route('depenses.create', ['account_id' => $account->id]) }}" style="font-size: 12px; color: #C62828;">+ Dépense</a>
+                        <a href="#" style="font-size: 12px; color: #007AFF;">+ Exception</a>
+                    </div>
                 </div>
 
                 <div class="filters">

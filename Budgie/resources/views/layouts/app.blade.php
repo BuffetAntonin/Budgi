@@ -7,7 +7,7 @@
     
     {{-- On garde le CSS si tu en as un, sinon le Dashboard sera un peu brut --}}
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    
+
     <style>
         /* Petit style rapide pour que ce ne soit pas trop moche en attendant */
         body { font-family: sans-serif; background: #f4f4f4; margin: 0; }
@@ -16,6 +16,7 @@
         .nav-links { display: flex; gap: 15px; }
         .nav-item { text-decoration: none; color: #666; font-size: 14px; }
         .logout { color: #DC2626 !important; }
+        @yield('styles')
     </style>
 </head>
 <body>

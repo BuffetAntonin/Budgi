@@ -6,6 +6,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\RevenusController;
+use App\Http\Controllers\DepensesController;
 
 /*
 |--------------------------------------------------------------------------
@@ -48,6 +50,14 @@ Route::middleware('auth')->group(function () {
 
     // Historique et détails d'un compte (Main)
     Route::get('/compte/{id}', [AccountController::class, 'showAccountHistory'])->name('account.show');
+
+    // Revenus
+    Route::get('/revenus/nouveau', [RevenusController::class, 'create'])->name('revenus.create');
+    Route::post('/revenus', [RevenusController::class, 'store'])->name('revenus.store');
+
+    // Dépenses
+    Route::get('/depenses/nouveau', [DepensesController::class, 'create'])->name('depenses.create');
+    Route::post('/depenses', [DepensesController::class, 'store'])->name('depenses.store');
 
     // Simulation (Main)
     Route::get('/simulation', function () {
