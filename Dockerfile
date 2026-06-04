@@ -30,6 +30,10 @@ WORKDIR /var/www/html
 
 # Copier et rendre exécutable le script de démarrage
 COPY entrypoint.sh /entrypoint.sh
+
+# Cette ligne supprime tous les caractères invisibles de Windows (CRLF) !
+RUN sed -i 's/\r$//' /entrypoint.sh
+
 RUN chmod +x /entrypoint.sh
 
 # Exposer le port 80
