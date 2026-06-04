@@ -22,11 +22,18 @@ RUN sed -i 's|DocumentRoot /var/www/html|DocumentRoot /var/www/html/public|g' /e
 
 RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
 
+# Installer Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
 # Définir le répertoire de travail
 WORKDIR /var/www/html
+
+# Copier et rendre exécutable le script de démarrage
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
 # Exposer le port 80
 EXPOSE 80
 
-# Lancer Apache
-CMD ["apachectl", "-D", "FOREGROUND"]
+# Lancer le script de démarrage (qui lance Apache à la fin)
+CMD ["/entrypoint.sh"]

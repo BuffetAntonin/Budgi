@@ -69,7 +69,7 @@
             <a href="{{ route('simulation') }}" class="nav-item">Simulation</a>
             <a href="{{ route('profil') }}" class="nav-item">Profil</a>
 
-            <form action="{{ route('logout') }}" method="POST" style="display:inline; margin-right:10px;">
+            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                 @csrf
                 <button type="submit"
                         class="nav-item logout"
@@ -93,6 +93,7 @@
                     </a>
                 @endif
             @endauth
+
         </div>
     </nav>
 
