@@ -5,4 +5,10 @@ use Illuminate\Database\Eloquent\Model;
 class Income extends Model {
     protected $table = 'incomes';
     public $timestamps = false;
+
+    protected $fillable = [
+        'account_id', 'short_name', 'description',
+        'amount', 'is_recurring', 'recurrence_months',
+        'start_date', 'end_date',
+    ];
 }

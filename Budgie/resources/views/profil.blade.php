@@ -97,7 +97,7 @@
     <nav>
         <a href="/" class="nav-logo">Budgie</a>
         <ul class="nav-links">
-            <li><a href="{{ route('dashboard>') }}">Mes Comptes</a></li>
+            <li><a href="{{ route('dashboard') }}">Mes Comptes</a></li>
             <li><a href="{{ route('profil') }}">Profil</a></li>
             <li>
                 <a href="#" class="deconnexion" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Déconnexion</a>
@@ -121,6 +121,7 @@
                 <div class="info-label">Email</div>
                 <div class="info-value">{{ Auth::user()->email }}</div>
             </div>
+            
         </div>
     </main>
 </body>
