@@ -1,11 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth; // <-- Ne pas oublier d'ajouter cette ligne pour Auth::check()
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\SimulationController;
+use App\Http\Controllers\RevenusController;
+use App\Http\Controllers\DepensesController;
+use App\Http\Controllers\SubscriptionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,6 +43,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 //Espace protégé (Nécessite d'être CONNECTÉ)
 Route::middleware('auth')->group(function () {
     
+    Route::get('/subscription/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
+    Route::get('/subscription/success', [SubscriptionController::class, 'success'])->name('subscription.success');
     // Dashboard(compte)
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 
@@ -49,9 +55,22 @@ Route::middleware('auth')->group(function () {
     // Historique et détails d'un compte (Main)
     Route::get('/compte/{id}', [AccountController::class, 'showAccountHistory'])->name('account.show');
 
+    // Revenus
+    Route::get('/revenus/nouveau', [RevenusController::class, 'create'])->name('revenus.create');
+    Route::post('/revenus', [RevenusController::class, 'store'])->name('revenus.store');
+
+    // Dépenses
+    Route::get('/depenses/nouveau', [DepensesController::class, 'create'])->name('depenses.create');
+    Route::post('/depenses', [DepensesController::class, 'store'])->name('depenses.store');
+
     // Simulation (Main)
     Route::get('/simulation', function () {
         return view('simulation');
     })->name('simulation');
     
+    Route::post('/accounts/{id}/share', [AccountController::class, 'shareAccount'])->name('accounts.share');
+    // Simulation (Main)
+    Route::get('/simulation', [SimulationController::class, 'index'])->name('simulation');
+    // Ajoute ceci avec tes autres routes
+    Route::delete('/accounts/{accountId}/share/{userId}', [AccountController::class, 'removeShare'])->name('accounts.share.remove');
 });
