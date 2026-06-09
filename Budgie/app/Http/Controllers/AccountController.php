@@ -69,4 +69,60 @@ class AccountController extends Controller
 
         return back()->with('success', 'L\'accès a été retiré à cet utilisateur.');
     }
+
+    public function edit($id)
+    {
+        $account = Account::findOrFail($id);
+        
+        // Vérifier que l'utilisateur est bien le propriétaire
+        if ($account->user_id !== Auth::id()) {
+            return back()->with('error', 'Vous n\'avez pas les droits pour modifier ce compte.');
+        }
+        
+        return view('account-edit', compact('account'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $account = Account::findOrFail($id);
+        
+        // Vérifier que l'utilisateur est bien le propriétaire
+        if ($account->user_id !== Auth::id()) {
+            return back()->with('error', 'Vous n\'avez pas les droits pour modifier ce compte.');
+        }
+        
+        $request->validate([
+            'short_name' => 'required|string|max:100',
+            'description' => 'nullable|string|max:255',
+            'interest_rate' => 'required|numeric|min:0|max:100',
+            'tax_rate' => 'required|numeric|min:0|max:100',
+        ]);
+        
+        $account->update([
+            'short_name' => $request->short_name,
+            'description' => $request->description,
+            'interest_rate' => $request->interest_rate,
+            'tax_rate' => $request->tax_rate,
+        ]);
+        
+        return redirect()->route('account.show', $id)->with('success', 'Compte modifié avec succès.');
+    }
+
+    public function destroy($id)
+    {
+        $account = Account::findOrFail($id);
+        
+        // Vérifier que l'utilisateur est bien le propriétaire
+        if ($account->user_id !== Auth::id()) {
+            return back()->with('error', 'Vous n\'avez pas les droits pour supprimer ce compte.');
+        }
+        
+        // Supprimer tous les partages associés
+        AccountShare::where('account_id', $id)->delete();
+        
+        // Supprimer le compte
+        $account->delete();
+        
+        return redirect()->route('dashboard')->with('success', 'Compte supprimé avec succès.');
+    }
 }

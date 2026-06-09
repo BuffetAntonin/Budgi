@@ -152,8 +152,14 @@
             </div>
 
             <div class="sidebar-actions">
-                <button class="btn-action btn-edit">Modifier le compte</button>
-                <button class="btn-action btn-delete">Supprimer le compte</button>
+                <a href="{{ route('account.edit', $account->id) }}" style="text-decoration: none; width: 100%;">
+                    <button class="btn-action btn-edit" style="width: 100%; cursor: pointer;">Modifier le compte</button>
+                </a>
+                <form action="{{ route('account.destroy', $account->id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce compte ? Cette action est irréversible.');" style="width: 100%; margin: 0;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-action btn-delete" style="width: 100%; cursor: pointer;">Supprimer le compte</button>
+                </form>
             </div>
         </aside>
 

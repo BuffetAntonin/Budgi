@@ -62,6 +62,9 @@ Route::middleware('auth')->group(function () {
 
     // Historique et détails d'un compte (Main)
     Route::get('/compte/{id}', [AccountController::class, 'showAccountHistory'])->name('account.show');
+    Route::get('/compte/{id}/editer', [AccountController::class, 'edit'])->name('account.edit');
+    Route::put('/compte/{id}', [AccountController::class, 'update'])->name('account.update');
+    Route::delete('/compte/{id}', [AccountController::class, 'destroy'])->name('account.destroy');
 
     // Revenus
     Route::get('/revenus/nouveau', [RevenusController::class, 'create'])->name('revenus.create');
