@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Account;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\DashboardController;
@@ -50,7 +51,14 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/comptes/nouveau', [CompteController::class, 'create'])->name('comptes.create');
     Route::post('/comptes', [CompteController::class, 'store'])->name('comptes.store');
-    Route::get('/profil', function () { return view('profil'); })->name('profil');
+    Route::get('/profil', function () {
+        return view('profil', [
+            'accountCount' => Auth::user()->accounts()->count(),
+        ]);
+    })->name('profil');
+    Route::get('/profil/editer', [AuthController::class, 'editProfile'])->name('profil.edit');
+    Route::put('/profil', [AuthController::class, 'updateProfile'])->name('profil.update');
+    Route::delete('/profil', [AuthController::class, 'destroyProfile'])->name('profil.destroy');
 
     // Historique et détails d'un compte (Main)
     Route::get('/compte/{id}', [AccountController::class, 'showAccountHistory'])->name('account.show');

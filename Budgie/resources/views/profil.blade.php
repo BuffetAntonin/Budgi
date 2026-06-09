@@ -91,6 +91,63 @@
             font-weight: 600;
             color: #1a1a1a;
         }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #1d4ed8;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #1e40af;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .alert {
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
     </style>
 </head>
 <body>
@@ -121,7 +178,32 @@
                 <div class="info-label">Email</div>
                 <div class="info-value">{{ Auth::user()->email }}</div>
             </div>
-            
+
+            <div class="info-row">
+                <div class="info-label">Date d'inscription</div>
+                <div class="info-value">{{ Auth::user()->created_at->format('d/m/Y') }}</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">Mes Comptes</div>
+                <div class="info-value">{{ $accountCount }}</div>
+            </div>
+
+            @if(session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-error">{{ session('error') }}</div>
+            @endif
+
+            <div class="button-group">
+                <a href="{{ route('profil.edit') }}" class="btn btn-primary">Modifier mon profil</a>
+                <form method="POST" action="{{ route('profil.destroy') }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.');" style="margin:0;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger">Supprimer mon compte</button>
+                </form>
+            </div>
         </div>
     </main>
 </body>
