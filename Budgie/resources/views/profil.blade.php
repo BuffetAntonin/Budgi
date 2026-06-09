@@ -155,10 +155,29 @@
         <a href="/" class="nav-logo">Budgie</a>
         <ul class="nav-links">
             <li><a href="{{ route('dashboard') }}">Mes Comptes</a></li>
+            <li><a href="{{ route('simulation') }}">Simulation</a></li>
             <li><a href="{{ route('profil') }}">Profil</a></li>
             <li>
                 <a href="#" class="deconnexion" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Déconnexion</a>
                 <form id="logout-form" method="POST" action="{{ route('logout') }}" style="display:none">@csrf</form>
+            </li>
+            
+            <li>
+                @auth
+                @if(auth()->user()->subscribed('default'))
+                    <div style="color:#2e7d32;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;">
+                        <span style="width:8px;height:8px;background:#2e7d32;border-radius:50%;display:inline-block;"></span>
+                        Premium Actif
+                    </div>
+                @else
+                    <a href="{{ route('subscription.checkout') }}"
+                       style="background-color:#635bff;color:white;padding:6px 12px;font-size:14px;font-weight:bold;border-radius:4px;text-decoration:none;transition:background .2s;"
+                       onmouseover="this.style.backgroundColor='#4b43d3'"
+                       onmouseout="this.style.backgroundColor='#635bff'">
+                        Devenir Premium
+                    </a>
+                @endif
+            @endauth
             </li>
         </ul>
     </nav>
