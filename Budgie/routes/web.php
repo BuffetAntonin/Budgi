@@ -73,11 +73,6 @@ Route::middleware('auth')->group(function () {
     // Dépenses
     Route::get('/depenses/nouveau', [DepensesController::class, 'create'])->name('depenses.create');
     Route::post('/depenses', [DepensesController::class, 'store'])->name('depenses.store');
-
-    // Simulation (Main)
-    Route::get('/simulation', function () {
-        return view('simulation');
-    })->name('simulation');
     
     Route::post('/accounts/{id}/share', [AccountController::class, 'shareAccount'])->name('accounts.share');
     // Simulation (Main)

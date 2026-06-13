@@ -17,7 +17,7 @@ fi
 
 # 3. Lancer les migrations (crée les tables si elles n'existent pas)
 echo ">>> Lancement des migrations..."
-php artisan migrate --force
+#php artisan migrate --force
 
 # 4. Démarrer Apache
 echo ">>> Démarrage d'Apache..."

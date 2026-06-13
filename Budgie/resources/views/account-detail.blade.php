@@ -27,7 +27,6 @@
                     <div style="display:flex; gap:10px; align-items:center;">
                         <a href="{{ route('revenus.create', ['account_id' => $account->id]) }}" style="font-size: 12px; color: #2E7D32;">+ Revenu</a>
                         <a href="{{ route('depenses.create', ['account_id' => $account->id]) }}" style="font-size: 12px; color: #C62828;">+ Dépense</a>
-                        <a href="#" style="font-size: 12px; color: #007AFF;">+ Exception</a>
                     </div>
                 </div>
 
@@ -164,5 +163,59 @@
         </aside>
 
     </div>
+    
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.querySelector('.search-input');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const transactions = document.querySelectorAll('.transaction-item');
 
+    function filterTransactions() {
+        // 1. Récupérer les critères de filtre
+        const searchTerm = searchInput.value.toLowerCase();
+        const activeFilter = document.querySelector('.filter-btn.active').textContent.trim();
+
+        // 2. Parcourir toutes les transactions
+        transactions.forEach(transaction => {
+            // On cible le nom (h3) et la catégorie (.t-cat) générés par ton PHP
+            const title = transaction.querySelector('h3').textContent.toLowerCase();
+            const category = transaction.querySelector('.t-cat').textContent.trim();
+
+            // 3. Vérifier les correspondances
+            const matchesSearch = title.includes(searchTerm);
+            let matchesCategory = true;
+
+            if (activeFilter === 'Dépenses' && category !== 'Dépense') {
+                matchesCategory = false;
+            } else if (activeFilter === 'Revenus' && category !== 'Revenu') {
+                matchesCategory = false;
+            }
+
+            // 4. Afficher ou masquer l'élément
+            if (matchesSearch && matchesCategory) {
+                transaction.style.display = ''; // Restaure l'affichage par défaut (flex)
+            } else {
+                transaction.style.display = 'none'; // Masque l'élément
+            }
+        });
+    }
+
+    // Écouteur pour la barre de recherche (se déclenche à chaque lettre tapée)
+    searchInput.addEventListener('input', filterTransactions);
+
+    // Écouteurs pour les boutons de filtre
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Retirer la classe 'active' de tous les boutons
+            filterBtns.forEach(b => b.classList.remove('active'));
+            
+            // Ajouter la classe 'active' uniquement au bouton cliqué
+            this.classList.add('active');
+            
+            // Relancer le filtrage avec les nouveaux paramètres
+            filterTransactions();
+        });
+    });
+});
+</script>
 @endsection
