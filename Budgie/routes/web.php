@@ -80,14 +80,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/compte/{id}/editer', [AccountController::class, 'edit'])->name('account.edit');
     Route::put('/compte/{id}', [AccountController::class, 'update'])->name('account.update');
     Route::delete('/compte/{id}', [AccountController::class, 'destroy'])->name('account.destroy');
+    Route::get('/compte/{id}/gerer', [AccountController::class, 'manageTransactions'])->name('account.manage');
 
     // Revenus
     Route::get('/revenus/nouveau', [RevenusController::class, 'create'])->name('revenus.create');
     Route::post('/revenus', [RevenusController::class, 'store'])->name('revenus.store');
+    Route::get('/revenus/{id}/editer', [RevenusController::class, 'edit'])->name('revenus.edit');
+    Route::put('/revenus/{id}', [RevenusController::class, 'update'])->name('revenus.update');
+    Route::delete('/revenus/{id}', [RevenusController::class, 'destroy'])->name('revenus.destroy');
 
     // Dépenses
     Route::get('/depenses/nouveau', [DepensesController::class, 'create'])->name('depenses.create');
     Route::post('/depenses', [DepensesController::class, 'store'])->name('depenses.store');
+    Route::get('/depenses/{id}/editer', [DepensesController::class, 'edit'])->name('depenses.edit');
+    Route::put('/depenses/{id}', [DepensesController::class, 'update'])->name('depenses.update');
+    Route::delete('/depenses/{id}', [DepensesController::class, 'destroy'])->name('depenses.destroy');
     
     Route::post('/accounts/{id}/share', [AccountController::class, 'shareAccount'])->name('accounts.share');
     // Simulation (Main)

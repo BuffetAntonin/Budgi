@@ -23,6 +23,22 @@ class AccountController extends Controller
         return view('account-detail', compact('account', 'transactions', 'sharedUsers'));
     }
 
+    public function manageTransactions($id)
+    {
+        $account = Account::findOrFail($id);
+
+        // Vérifier que l'utilisateur est bien le propriétaire
+        if ($account->user_id !== Auth::id()) {
+            return back()->with('error', 'Vous n\'avez pas les droits pour gérer ce compte.');
+        }
+
+        $incomes = $account->incomes()->get();
+        $expenses = $account->expenses()->get();
+        $transactions = $incomes->concat($expenses)->sortByDesc('start_date');
+
+        return view('transactions-manage', compact('account', 'transactions'));
+    }
+
     public function shareAccount(Request $request, $id)
     {
         // 1. On valide que l'email a été soumis et qu'il existe dans la table users
