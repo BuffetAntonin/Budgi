@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Account;
@@ -38,13 +39,26 @@ Route::middleware('guest')->group(function () {
 
 });
 
+Route::get('/email/verify', function () {
+    return view('verify-email');
+})->middleware('auth')->name('verification.notice');
+
+Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+    $request->fulfill();
+
+    return redirect()->route('dashboard')->with('success', 'Votre adresse e-mail a été vérifiée avec succès.');
+})->middleware(['auth', 'signed'])->name('verification.verify');
+
+Route::post('/email/verification-notification', [AuthController::class, 'resendVerificationEmail'])
+    ->middleware(['auth', 'throttle:6,1'])
+    ->name('verification.send');
+
 // Déconnexion (Accessible uniquement si on est connecté, logique !)
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-//Espace protégé (Nécessite d'être CONNECTÉ)
-Route::middleware('auth')->group(function () {
+//Espace protégé (Nécessite d'être CONNECTÉ et vérifié)
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/subscription/cancel', [\App\Http\Controllers\SubscriptionController::class, 'cancel'])->name('subscription.cancel');
-    
     Route::get('/subscription/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
     Route::get('/subscription/success', [SubscriptionController::class, 'success'])->name('subscription.success');
     // Dashboard(compte)

@@ -4,7 +4,12 @@
 
 @section('content')
 <div class="container">
-    
+    @if(session('success'))
+        <div class="alert alert-success" role="alert" style="margin-bottom: 20px;">
+            {{ session('success') }}
+        </div>
+    @endif
+
     <div class="page-header">
         <h1 class="page-title">Mes Comptes</h1>
         <a href="{{ route('comptes.create') }}" class="btn-new">+ Nouveau compte</a>
