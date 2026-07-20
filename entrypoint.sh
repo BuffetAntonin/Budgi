@@ -12,7 +12,7 @@ fi
 # 2. Générer la clé d'app si elle n'est pas définie dans .env
 if grep -q "APP_KEY=$" .env 2>/dev/null || ! grep -q "APP_KEY=" .env 2>/dev/null; then
     echo ">>> Génération de la clé d'application..."
-    php artisan key:generate
+    php artisan key:generate --force
 fi
 
 # 3. Lancer les migrations (crée les tables si elles n'existent pas)

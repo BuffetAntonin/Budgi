@@ -43,6 +43,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 
 //Espace protégé (Nécessite d'être CONNECTÉ)
 Route::middleware('auth')->group(function () {
+    Route::post('/subscription/cancel', [\App\Http\Controllers\SubscriptionController::class, 'cancel'])->name('subscription.cancel');
     
     Route::get('/subscription/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
     Route::get('/subscription/success', [SubscriptionController::class, 'success'])->name('subscription.success');

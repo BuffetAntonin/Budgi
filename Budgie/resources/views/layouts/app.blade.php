@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Budgie')</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
 
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -79,16 +80,35 @@
             </form>
 
             @auth
-                @if(auth()->user()->subscribed('default'))
-                    <div style="color:#2e7d32;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;">
-                        <span style="width:8px;height:8px;background:#2e7d32;border-radius:50%;display:inline-block;"></span>
-                        Premium Actif
+                @if(auth()->user()->subscription('default') && auth()->user()->subscription('default')->onGracePeriod())
+                    <div style="color:#b45309;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;">
+                        <span style="width:8px;height:8px;background:#b45309;border-radius:50%;display:inline-block;"></span>
+                        Premium jusqu'au {{ auth()->user()->subscription('default')->ends_at->format('d/m/Y') }}
                     </div>
+
+                @elseif(auth()->user()->subscribed('default'))
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="color:#2e7d32;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;">
+                            <span style="width:8px;height:8px;background:#2e7d32;border-radius:50%;display:inline-block;"></span>
+                            Premium Actif
+                        </div>
+                        
+                        <form action="{{ route('subscription.cancel') }}" method="POST" style="margin: 0;" onsubmit="return confirm('Êtes-vous sûr de vouloir annuler votre abonnement Premium ?');">
+                            @csrf
+                            <button type="submit" 
+                                    style="background-color:#fee2e2;color:#991b1b;border:1px solid #fecaca;padding:4px 10px;font-size:12px;font-weight:bold;border-radius:4px;cursor:pointer;transition:background .2s;"
+                                    onmouseover="this.style.backgroundColor='#fca5a5'"
+                                    onmouseout="this.style.backgroundColor='#fee2e2'">
+                                Se désabonner
+                            </button>
+                        </form>
+                    </div>
+
                 @else
                     <a href="{{ route('subscription.checkout') }}"
-                       style="background-color:#635bff;color:white;padding:6px 12px;font-size:14px;font-weight:bold;border-radius:4px;text-decoration:none;transition:background .2s;"
-                       onmouseover="this.style.backgroundColor='#4b43d3'"
-                       onmouseout="this.style.backgroundColor='#635bff'">
+                    style="background-color:#635bff;color:white;padding:6px 12px;font-size:14px;font-weight:bold;border-radius:4px;text-decoration:none;transition:background .2s;"
+                    onmouseover="this.style.backgroundColor='#4b43d3'"
+                    onmouseout="this.style.backgroundColor='#635bff'">
                         Devenir Premium
                     </a>
                 @endif

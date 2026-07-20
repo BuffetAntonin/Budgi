@@ -16,11 +16,27 @@ class CompteController extends Controller
 
     public function create()
     {
+        $user = Auth::user();
+
+        // Vérification : Non-premium et déjà 3 comptes ou plus
+        if (!$user->subscribed('default') && Account::where('user_id', $user->id)->count() >= 3) {
+            return redirect()->route('dashboard')
+                ->withErrors(['error' => 'Vous avez atteint la limite de 3 comptes. Passez Premium pour en créer de nouveaux !']);
+        }
+
         return view('Nouveaucompte');
     }
 
     public function store(Request $request)
     {
+        $user = Auth::user();
+
+        // Double vérification au moment de la sauvegarde
+        if (!$user->subscribed('default') && Account::where('user_id', $user->id)->count() >= 3) {
+            return redirect()->route('dashboard')
+                ->withErrors(['error' => 'Vous avez atteint la limite de 3 comptes. Passez Premium pour en créer de nouveaux !']);
+        }
+
         $request->validate([
             'short_name'    => 'required|string|max:50',
             'description'   => 'nullable|string',
@@ -31,12 +47,12 @@ class CompteController extends Controller
             'short_name.required'    => 'Le nom court est obligatoire.',
             'creation_date.required' => 'La date de création est obligatoire.',
             'creation_date.date'     => 'La date n\'est pas valide.',
-            'interest_rate.numeric'  => 'Le taux rémunération doit être un nombre.',
-            'tax_rate.numeric'       => 'Le taux imposition doit être un nombre.',
+            'interest_rate.numeric'  => 'Le taux de rémunération doit être un nombre.',
+            'tax_rate.numeric'       => 'Le taux d\'imposition doit être un nombre.',
         ]);
 
         Account::create([
-            'user_id'       => Auth::id(),
+            'user_id'       => $user->id,
             'short_name'    => $request->short_name,
             'description'   => $request->description,
             'creation_date' => $request->creation_date,
