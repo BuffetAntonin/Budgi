@@ -52,4 +52,67 @@ class RevenusController extends Controller
         return redirect()->route('account.show', $request->compte_id)
             ->with('success', 'Revenu ajouté avec succès.');
     }
+
+    public function edit($id)
+    {
+        $income = Income::findOrFail($id);
+
+        // Vérifier que l'utilisateur est bien le propriétaire du compte lié
+        if ($income->account->user_id !== auth()->id()) {
+            return back()->with('error', 'Vous n\'avez pas les droits pour modifier ce revenu.');
+        }
+
+        return view('revenus.edit', compact('income'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $income = Income::findOrFail($id);
+
+        if ($income->account->user_id !== auth()->id()) {
+            return back()->with('error', 'Vous n\'avez pas les droits pour modifier ce revenu.');
+        }
+
+        $request->validate([
+            'nom'            => 'required|string|max:100',
+            'montant'        => 'required|numeric|min:0',
+            'date_reception' => 'required|date',
+            'type'           => 'required|in:ponctuel,recurrent',
+        ]);
+
+        $isRecurring = $request->type === 'recurrent';
+
+        $recurrenceMonths = null;
+        if ($isRecurring && $request->frequence_valeur) {
+            $recurrenceMonths = (int) $request->frequence_valeur;
+        }
+
+        $income->update([
+            'short_name'        => $request->nom,
+            'description'       => $request->description,
+            'amount'            => $request->montant,
+            'is_recurring'      => $isRecurring,
+            'recurrence_months' => $recurrenceMonths,
+            'start_date'        => $request->date_reception,
+            'end_date'          => $request->date_fin,
+        ]);
+
+        return redirect()->route('account.show', $income->account_id)
+            ->with('success', 'Revenu modifié avec succès.');
+    }
+
+    public function destroy($id)
+    {
+        $income = Income::findOrFail($id);
+
+        if ($income->account->user_id !== auth()->id()) {
+            return back()->with('error', 'Vous n\'avez pas les droits pour supprimer ce revenu.');
+        }
+
+        $accountId = $income->account_id;
+        $income->delete();
+
+        return redirect()->route('account.show', $accountId)
+            ->with('success', 'Revenu supprimé avec succès.');
+    }
 }

@@ -151,6 +151,9 @@
             </div>
 
             <div class="sidebar-actions">
+                <a href="{{ route('account.manage', $account->id) }}" style="text-decoration: none; width: 100%;">
+                    <button class="btn-action" style="width: 100%; cursor: pointer;">Gérer les revenus et dépenses</button>
+                </a>
                 <a href="{{ route('account.edit', $account->id) }}" style="text-decoration: none; width: 100%;">
                     <button class="btn-action btn-edit" style="width: 100%; cursor: pointer;">Modifier le compte</button>
                 </a>
