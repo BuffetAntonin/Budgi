@@ -11,4 +11,9 @@ class Income extends Model {
         'amount', 'is_recurring', 'recurrence_months',
         'start_date', 'end_date',
     ];
+
+    public function account()
+    {
+        return $this->belongsTo(Account::class);
+    }
 }
