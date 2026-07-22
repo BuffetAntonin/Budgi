@@ -4,6 +4,18 @@
 
 @section('content')
 
+    @if(session('success'))
+        <div class="alert alert-success" role="alert" style="margin-bottom: 20px; background-color: #d4edda; color: #155724; padding: 12px; border-radius: 6px;">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if($errors->has('error'))
+        <div class="alert alert-danger" role="alert" style="margin-bottom: 20px; background-color: #f8d7da; color: #721c24; padding: 12px; border-radius: 6px;">
+            {{ $errors->first('error') }}
+        </div>
+    @endif
+
     <div class="header-section">
         <div class="account-title">
             <div class="account-meta"><?php echo $account->description; ?></div>
@@ -52,14 +64,15 @@
                                 // On formate la date pour extraire le jour et le mois
                                 $timestamp = strtotime($t->start_date);
                                 $day = date('d', $timestamp);
-                                $month = date('M', $timestamp); // Donne Jan, Feb, Mar...
+                                $month = date('M', $timestamp); 
+                                $year = date('Y', $timestamp);
                             ?>
 
                             <div class="transaction-item">
                                 <div class="t-info">
                                     <div class="t-date">
                                         <span class="day"><?php echo $day; ?></span>
-                                        <span class="month"><?php echo $month; ?></span>
+                                        <span class="month"><?php echo $month; ?> <?php echo $year; ?></span>
                                     </div>
                                     <div class="t-desc">
                                         <h3><?php echo $t->short_name; ?></h3>

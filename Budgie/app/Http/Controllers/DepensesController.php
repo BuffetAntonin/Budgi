@@ -24,6 +24,16 @@ class DepensesController extends Controller
             'date_reception' => 'required|date',
             'type'           => 'required|in:ponctuel,recurrent',
         ]);
+        $user = auth()->user();
+
+        // 1. Compter uniquement les dépenses pour le compte spécifique en cours d'utilisation
+        $expensesCount = Expense::where('account_id', $request->compte_id)->count();
+
+        // 2. Vérification : Non-premium et déjà 7 dépenses ou plus sur CE compte
+        if (!$user->subscribed('default') && $expensesCount >= 7) {
+            return redirect()->route('account.show', $request->compte_id)
+                ->withErrors(['error' => 'Vous avez atteint la limite de 7 dépenses sur ce compte. Passez Premium pour en ajouter en illimité !']);
+        }
 
         $isRecurring = $request->type === 'recurrent';
 

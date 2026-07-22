@@ -7,20 +7,132 @@ use App\Models\AccountShare;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 class AccountController extends Controller
 {
+
+    // Définition de la limite gratuite
+    private const FREE_ACCOUNT_LIMIT = 2; 
+
+    /**
+     * Vérifie si ce compte spécifique est verrouillé car l'utilisateur 
+     * a dépassé sa limite gratuite.
+     */
+    private function isAccountLockedForFreeUser($account)
+    {
+        $user = Auth::user();
+        
+        // Si Premium, aucun compte n'est verrouillé
+        if ($user->subscribed('default')) {
+            return false;
+        }
+
+        // Si ce n'est pas son compte (compte partagé), on laisse passer 
+        // (la sécurité des comptes partagés se gère séparément)
+        if ($account->user_id !== $user->id) {
+            return false;
+        }
+
+        // On récupère les IDs des premiers comptes autorisés (triés par date de création)
+        $allowedAccountIds = Account::where('user_id', $user->id)
+                                    ->orderBy('id', 'asc') 
+                                    ->limit(self::FREE_ACCOUNT_LIMIT)
+                                    ->pluck('id')
+                                    ->toArray();
+
+        // Si l'ID du compte actuel n'est pas dans les autorisés, il est verrouillé
+        return !in_array($account->id, $allowedAccountIds);
+    }
+
     public function showAccountHistory($id)
     {
         $account = Account::findOrFail($id);
+        $userId = Auth::id();
+
+        // 1. Vérifier si l'utilisateur connecté est le propriétaire
+        $isOwner = $account->user_id === $userId;
+
+        // 2. Vérifier si le compte a été partagé avec cet utilisateur
+        $isShared = AccountShare::where('account_id', $id)
+                        ->where('viewer_user_id', $userId)
+                        ->exists();
+
+        // 3. Bloquer l'accès si ni propriétaire ni invité
+        if (!$isOwner && !$isShared) {
+            // On redirige vers une route sûre (comme le dashboard) au lieu de back() 
+            // au cas où l'utilisateur a tapé l'URL directement dans un nouvel onglet.
+            return redirect('/')->with('error', 'Vous n\'avez pas l\'autorisation de voir ce compte.');
+        }
+
+        if ($isOwner && $this->isAccountLockedForFreeUser($account)) {
+            return redirect()->route('dashboard')->with('error', 'Ce compte est verrouillé. Passez Premium pour débloquer vos comptes supplémentaires.');
+        }
         
         $incomes = $account->incomes()->get();
         $expenses = $account->expenses()->get();
-        $transactions = $incomes->concat($expenses)->sortByDesc('start_date');
+        $allBaseTransactions = $incomes->concat($expenses);
+        // $toDate = Aujourd'hui
+        // $fromDate = Le 1er jour du mois, il y a 3 mois
+        $toDate = Carbon::now();
+        $fromDate = Carbon::now()->subMonths(3)->startOfMonth(); 
 
+        $transactions = $this->generateVirtualTransactions($allBaseTransactions, $fromDate, $toDate)
+                             ->sortByDesc('start_date')
+                             ->values();
         $sharedUsers = $account->sharedUsers()->get();
 
         return view('account-detail', compact('account', 'transactions', 'sharedUsers'));
+    }
+
+    /**
+     * Génère les occurrences visuelles des transactions dans une fenêtre de temps donnée
+     */
+    private function generateVirtualTransactions($baseTransactions, Carbon $fromDate, Carbon $toDate)
+    {
+        $generated = collect();
+
+        foreach ($baseTransactions as $t) {
+            $startDate = Carbon::parse($t->start_date);
+
+            // Cas 1 : Transaction ponctuelle
+            if (!$t->is_recurring) {
+                // On l'ajoute uniquement si elle est dans nos 3 derniers mois
+                if ($startDate->between($fromDate, $toDate)) {
+                    $generated->push($t);
+                }
+                continue; // On passe à la transaction suivante
+            }
+
+            // Cas 2 : Transaction récurrente
+            $currentDate = $startDate->copy();
+            $endDate = $t->end_date ? Carbon::parse($t->end_date) : null;
+            $monthsInterval = $t->recurrence_months ?: 1;
+
+            // Étape A : Avancer la date jusqu'à ce qu'elle rentre dans notre fenêtre des 3 derniers mois
+            while ($currentDate->lt($fromDate)) {
+                $currentDate->addMonthsNoOverflow($monthsInterval);
+            }
+
+            // Étape B : Générer les occurrences tant qu'on ne dépasse pas aujourd'hui (ou la date de fin)
+            while ($currentDate->lte($toDate)) {
+                // Si la transaction a une date de fin absolue en base de données et qu'on la dépasse, on stop
+                if ($endDate && $currentDate->gt($endDate)) {
+                    break;
+                }
+
+                // On clone l'objet pour injecter la nouvelle date calculée
+                $occurrence = clone $t; 
+                $occurrence->start_date = $currentDate->toDateString(); 
+                
+                $generated->push($occurrence);
+
+                // On prépare l'occurrence du mois suivant
+                $currentDate->addMonthsNoOverflow($monthsInterval);
+            }
+        }
+
+        return $generated;
     }
 
     public function manageTransactions($id)
@@ -30,6 +142,10 @@ class AccountController extends Controller
         // Vérifier que l'utilisateur est bien le propriétaire
         if ($account->user_id !== Auth::id()) {
             return back()->with('error', 'Vous n\'avez pas les droits pour gérer ce compte.');
+        }
+
+        if ($this->isAccountLockedForFreeUser($account)) {
+            return redirect()->route('dashboard')->with('error', 'Ce compte est verrouillé. Passez Premium pour débloquer vos comptes supplémentaires.');
         }
 
         $incomes = $account->incomes()->get();

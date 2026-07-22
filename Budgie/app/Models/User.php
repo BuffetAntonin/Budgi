@@ -12,6 +12,11 @@ use Laravel\Cashier\Billable;
 use App\Models\Account;
 use App\Notifications\VerifyEmailFrench;
 
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Config;
+
 class User extends Authenticatable implements MustVerifyEmailContract
 {
     use HasApiTokens, HasFactory, Notifiable, Billable, MustVerifyEmail;
@@ -62,4 +67,6 @@ class User extends Authenticatable implements MustVerifyEmailContract
     {
         $this->notify(new VerifyEmailFrench);
     }
+
+    
 }

@@ -57,7 +57,8 @@ Route::post('/email/verification-notification', [AuthController::class, 'resendV
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 //Espace protégé (Nécessite d'être CONNECTÉ et vérifié)
-Route::middleware(['auth', 'verified'])->group(function () {
+#Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::post('/subscription/cancel', [\App\Http\Controllers\SubscriptionController::class, 'cancel'])->name('subscription.cancel');
     Route::get('/subscription/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
     Route::get('/subscription/success', [SubscriptionController::class, 'success'])->name('subscription.success');

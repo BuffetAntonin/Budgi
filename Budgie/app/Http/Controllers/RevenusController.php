@@ -27,6 +27,17 @@ class RevenusController extends Controller
 
         $isRecurring = $request->type === 'recurrent';
 
+        $user = auth()->user();
+
+        // 1. Compter uniquement les revenus pour le compte spécifique en cours d'utilisation
+        $incomesCount = Income::where('account_id', $request->compte_id)->count();
+
+        // 2. Vérification : Non-premium et déjà 7 revenus ou plus sur CE compte
+        if (!$user->subscribed('default') && $incomesCount >= 2) {
+            return redirect()->route('account.show', $request->compte_id)
+                ->withErrors(['error' => 'Vous avez atteint la limite de 2 revenus sur ce compte. Passez Premium pour en ajouter en illimité !']);
+        }
+
         // Convertir la fréquence en mois
         $recurrenceMonths = null;
         if ($isRecurring && $request->frequence_valeur) {

@@ -15,10 +15,32 @@
         <a href="{{ route('comptes.create') }}" class="btn-new">+ Nouveau compte</a>
     </div>
 
+    @if ($errors->has('error'))
+        <div class="alert alert-danger" role="alert" style="margin-bottom: 20px; background-color: #f8d7da; color: #721c24; padding: 12px; border-radius: 6px;">
+            {{ $errors->first('error') }}
+        </div>
+    @endif
+
     <div class="accounts-grid">
         <?php if (count($myAccounts) > 0): ?>
-            <?php foreach($myAccounts as $account): ?>
-                <div class="account-card" onclick="window.location.href='<?php echo route('account.show', $account->id); ?>'">
+            @php
+                $isPremium = auth()->user()->subscribed('default');
+                $freeLimit = 2; // Doit correspondre à la constante du Controller
+            @endphp
+
+            <?php foreach($myAccounts as $index => $account): ?>
+                @php
+                    // On détermine si cette itération spécifique est verrouillée
+                    $isLocked = !$isPremium && $index >= $freeLimit;
+                    
+                    // Styles dynamiques si verrouillé
+                    $cardStyle = $isLocked 
+                        ? 'filter: grayscale(100%); opacity: 0.6; cursor: not-allowed; position: relative;' 
+                        : 'cursor: pointer;';
+                @endphp
+
+                <div class="account-card" style="{{ $cardStyle }}" @if(!$isLocked) onclick="window.location.href='<?php echo route('account.show', $account->id); ?>'" @endif>
+                    
                     <div class="card-header">
                         <span class="account-name"><?php echo $account->short_name; ?></span>
                         <span class="account-type">Compte personnel</span>
@@ -33,6 +55,16 @@
                             <?php echo number_format($account->balance, 2, ',', ' '); ?> €
                         </span>
                     </div>
+
+                    @if($isLocked)
+                        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255,255,255,0.4); border-radius: inherit; z-index: 10;">
+                            <span style="font-size: 24px; margin-bottom: 8px;">🔒</span>
+                            <span style="background: #111827; color: white; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: bold;">
+                                Débloquer (Premium)
+                            </span>
+                        </div>
+                    @endif
+                    
                 </div>
             <?php endforeach; ?>
         <?php else: ?>

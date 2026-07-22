@@ -30,21 +30,41 @@
                             $isIncome = (class_basename($t) === 'Income');
                             $amountClass = $isIncome ? 'amount-pos' : 'amount-neg';
                             $sign = $isIncome ? '+' : '-';
+                            
                             $timestamp = strtotime($t->start_date);
                             $day = date('d', $timestamp);
                             $month = date('M', $timestamp);
+                            $year = date('Y', $timestamp); // Ajout de l'année pour la clarté
+                            
                             $editRoute = $isIncome ? route('revenus.edit', $t->id) : route('depenses.edit', $t->id);
                             $deleteRoute = $isIncome ? route('revenus.destroy', $t->id) : route('depenses.destroy', $t->id);
+
+                            // Logique des transactions récurrentes
+                            $isRecurring = isset($t->is_recurring) && $t->is_recurring == 1;
+                            $tName = addslashes($t->short_name);
+
+                            $editMsg = $isRecurring 
+                                ? "ℹ️ Cette transaction est RÉCURRENTE.\\n\\nLa modifier réécrira l\'historique de TOUS les mois passés et à venir.\\n\\n💡 Conseil : Si le montant a changé, il est préférable d\'ajouter une Date de fin à celle-ci, puis d\'en créer une nouvelle.\\n\\nVoulez-vous quand même modifier l\'originale ?" 
+                                : "";
+                                
+                            $deleteMsg = $isRecurring 
+                                ? "⚠️ ATTENTION : Transaction récurrente !\\n\\nLa supprimer effacera DÉFINITIVEMENT tout son historique comptable.\\n\\n💡 Conseil : Pour simplement l\'arrêter, annulez et modifiez-la pour lui définir une Date de fin.\\n\\nÊtes-vous vraiment sûr de vouloir supprimer $tName ?" 
+                                : "Êtes-vous sûr de vouloir supprimer $tName ?";
                         @endphp
 
                         <div class="transaction-item">
                             <div class="t-info">
                                 <div class="t-date">
                                     <span class="day">{{ $day }}</span>
-                                    <span class="month">{{ $month }}</span>
+                                    <span class="month">{{ $month }} {{ $year }}</span>
                                 </div>
                                 <div class="t-desc">
-                                    <h3>{{ $t->short_name }}</h3>
+                                    <h3>
+                                        {{ $t->short_name }}
+                                        @if($isRecurring)
+                                            <span title="Transaction récurrente" style="font-size: 14px; margin-left: 5px; opacity: 0.7;">🔁</span>
+                                        @endif
+                                    </h3>
                                     <span class="t-cat">{{ $isIncome ? 'Revenu' : 'Dépense' }}</span>
                                 </div>
                             </div>
@@ -54,9 +74,14 @@
                                     {{ $sign }} {{ number_format($t->amount, 2, ',', ' ') }} €
                                 </span>
 
-                                <a href="{{ $editRoute }}" style="text-decoration: none; color: #007AFF; font-size: 13px; font-weight: 600;">Modifier</a>
+                                <a href="{{ $editRoute }}" 
+                                   style="text-decoration: none; color: #007AFF; font-size: 13px; font-weight: 600;"
+                                   @if($isRecurring)
+                                       onclick="return confirm('{!! $editMsg !!}')"
+                                   @endif
+                                >Modifier</a>
 
-                                <form action="{{ $deleteRoute }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer {{ addslashes($t->short_name) }} ?');" style="margin: 0;">
+                                <form action="{{ $deleteRoute }}" method="POST" onsubmit="return confirm('{!! $deleteMsg !!}');" style="margin: 0;">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" style="background: transparent; border: none; color: #E63946; font-weight: 600; cursor: pointer; font-size: 13px; padding: 0;">Supprimer</button>
@@ -69,7 +94,6 @@
                 @endif
 
             </div>
-        </div>
 
         <div style="margin-top: 20px;">
             <a href="{{ route('account.show', $account->id) }}" style="text-decoration: none;">

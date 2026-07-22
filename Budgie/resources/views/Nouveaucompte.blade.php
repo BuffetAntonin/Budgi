@@ -274,7 +274,7 @@
 
                 <div class="form-group">
                     <label for="creation_date">Date de création</label>
-                    <input type="date" id="creation_date" name="creation_date" value="{{ old('creation_date', date('Y-m-d')) }}" readonly onkeydown="return false;" required>
+                    <input type="date" id="creation_date" name="creation_date" value="{{ old('creation_date', date('Y-m-d')) }}" required>
                 </div>
 
                 <div class="row">
