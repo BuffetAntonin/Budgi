@@ -42,11 +42,11 @@ class AuthController extends Controller
             'password_hash' => Hash::make($request->password),
         ]);
 
-        event(new Registered($user));
+        //event(new Registered($user));
 
         Auth::login($user);
 
-        #return redirect()->route('verification.notice');
+        //return redirect()->route('verification.notice');
         return redirect()->route('dashboard');
     }
 

@@ -3,3 +3,4 @@ Budgie/vendor/
 Budgie/storage/*.key
 docker-compose.local.yml
 
+docker-compose.yml
