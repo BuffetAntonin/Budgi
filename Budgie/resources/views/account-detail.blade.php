@@ -36,10 +36,12 @@
             <div class="card">
                 <div class="card-title">
                     Historique des mouvements
-                    <div style="display:flex; gap:10px; align-items:center;">
-                        <a href="{{ route('revenus.create', ['account_id' => $account->id]) }}" style="font-size: 12px; color: #2E7D32;">+ Revenu</a>
-                        <a href="{{ route('depenses.create', ['account_id' => $account->id]) }}" style="font-size: 12px; color: #C62828;">+ Dépense</a>
-                    </div>
+                    @if(auth()->id() == $account->user_id)
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <a href="{{ route('revenus.create', ['account_id' => $account->id]) }}" style="font-size: 12px; color: #2E7D32;">+ Revenu</a>
+                            <a href="{{ route('depenses.create', ['account_id' => $account->id]) }}" style="font-size: 12px; color: #C62828;">+ Dépense</a>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="filters">
@@ -124,7 +126,6 @@
                     
                     <select name="permission_level" required style="width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 13px;">
                         <option value="READ_ONLY">Lecture seule</option>
-                        <option value="EDIT">Modification</option>
                     </select>
                     
                     <button type="submit" style="width: 100%; padding: 8px; background-color: #007AFF; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600;">Partager</button>
@@ -163,19 +164,21 @@
                 
             </div>
 
-            <div class="sidebar-actions">
-                <a href="{{ route('account.manage', $account->id) }}" style="text-decoration: none; width: 100%;">
-                    <button class="btn-action" style="width: 100%; cursor: pointer;">Gérer les revenus et dépenses</button>
-                </a>
-                <a href="{{ route('account.edit', $account->id) }}" style="text-decoration: none; width: 100%;">
-                    <button class="btn-action btn-edit" style="width: 100%; cursor: pointer;">Modifier le compte</button>
-                </a>
-                <form action="{{ route('account.destroy', $account->id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce compte ? Cette action est irréversible.');" style="width: 100%; margin: 0;">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn-action btn-delete" style="width: 100%; cursor: pointer;">Supprimer le compte</button>
-                </form>
-            </div>
+            @if(auth()->id() == $account->user_id)
+                <div class="sidebar-actions">
+                    <a href="{{ route('account.manage', $account->id) }}" style="text-decoration: none; width: 100%;">
+                        <button class="btn-action" style="width: 100%; cursor: pointer;">Gérer les revenus et dépenses</button>
+                    </a>
+                    <a href="{{ route('account.edit', $account->id) }}" style="text-decoration: none; width: 100%;">
+                        <button class="btn-action btn-edit" style="width: 100%; cursor: pointer;">Modifier le compte</button>
+                    </a>
+                    <form action="{{ route('account.destroy', $account->id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce compte ? Cette action est irréversible.');" style="width: 100%; margin: 0;">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-action btn-delete" style="width: 100%; cursor: pointer;">Supprimer le compte</button>
+                    </form>
+                </div>
+            @endif
         </aside>
 
     </div>
